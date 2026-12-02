@@ -7,8 +7,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-
-	"honnef.co/go/tools/config"
 )
 
 func main() {
@@ -24,5 +22,12 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("fail getting working directory : %w", err)
 	}
-	appConfig, err := config.Load(workingDirectory)
+
+	// TODO: load config once the config package exists
+	// appConfig, err := config.Load(workingDirectory)
+
+	fmt.Println("working directory:", workingDirectory)
+
+	<-ctx.Done()
+	return nil
 }
