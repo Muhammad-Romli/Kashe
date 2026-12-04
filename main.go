@@ -7,6 +7,8 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/Muhammad-Romli/Kashe/internal/config"
 )
 
 func main() {
@@ -30,4 +32,5 @@ func run(ctx context.Context) error {
 
 	<-ctx.Done()
 	return nil
+	appConfig, err := config.Load(workingDirectory)
 }
