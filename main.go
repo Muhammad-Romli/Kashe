@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Muhammad-Romli/Kashe/internal/config"
 )
@@ -38,7 +39,7 @@ func run(ctx context.Context) error {
 		w.Write([]byte("ok"))
 	})
 
-	srv := http.Server{
+	srv := &http.Server{
 		Addr:    ":" + appConfig.Port,
 		Handler: mux,
 	}
@@ -48,6 +49,20 @@ func run(ctx context.Context) error {
 			errCh <- err
 		}
 	}()
-	<-ctx.Done()
+
+	select {
+	case err := <-errCh:
+		return fmt.Errorf("server error: %w", err)
+	case <-ctx.Done():
+	}
+
+	fmt.Println("Shutting down gracefully...")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		srv.Close()
+		return fmt.Errorf("graceful shutdown failed: %w", err)
+	}
+	fmt.Println("Server stopped")
 	return nil
 }
